@@ -1,5 +1,17 @@
 [
   {
+    "id": 3,
+    "name": "мразь тупая",
+    "rarity": "epic",
+    "desc": "лох",
+    "tags": [
+      "#AnyPOV",
+      "#Флафф",
+      "#Уют"
+    ],
+    "url": "https://janitorai.com/ru/characters/0d97bea1-eb06-4093-a470-c7945d14a58a_character-willson-wang"
+  },
+  {
     "id": 2,
     "name": "лошпед ебучий",
     "rarity": "common",
