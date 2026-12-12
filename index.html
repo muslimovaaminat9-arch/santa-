@@ -870,6 +870,21 @@
     }
 
     updateCounters();
+    async function loadRemoteBots() {
+      try {
+        const resp = await fetch(`./bots.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) return;
+        const remote = await resp.json();
+        if (Array.isArray(remote) && remote.length > 0) {
+          botsPool = remote;
+          updateCounters();
+        }
+      } catch (err) {
+        console.warn("Не удалось загрузить bots.json, используется локальный пул:", err);
+      }
+    }
+
+    loadRemoteBots();
   </script>
 </body>
 </html>
