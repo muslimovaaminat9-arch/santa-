@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодняя рулетка — @janitorAiCF</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #141824;
+      color: #f4f6fb;
+      display: flex;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .card {
+      max-width: 440px;
+      width: 100%;
+      background: #1f2638;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    button {
+      margin-top: 16px;
+      width: 100%;
+      padding: 12px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      background: #e63946;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #d62839;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #141824;
+      text-align: left;
+    }
+    a {
+      color: #7cc4fa;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎰 Новогодняя рулетка</h1>
+    <p>Нажми кнопку, чтобы крутануть случайного бота.</p>
+    <button id="spinBtn" type="button">Крутить рулетку</button>
+    <div id="result" class="result" style="display: none;"></div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    // Сюда можно вставлять массив из команды /export_roulette
+    const DEFAULT_BOTS = [
+      {
+        id: 1,
+        name: "Тестовый бот у камина",
+        rarity: "common",
+        desc: "Уютный зимний сценарий для проверки рулетки.",
+        url: "https://janitorai.com",
+        tags: ["#AnyPOV", "#Уют", "#Зима"]
+      }
+    ];
+
+    const rarityNames = {
+      common: "Уютный",
+      rare: "Праздничный",
+      epic: "Волшебный",
+      legendary: "Чудо (5%)"
+    };
+
+    document.getElementById("spinBtn").addEventListener("click", () => {
+      const botItem = DEFAULT_BOTS[Math.floor(Math.random() * DEFAULT_BOTS.length)];
+      const box = document.getElementById("result");
+      box.style.display = "block";
+      box.innerHTML = `
+        <div><strong>Имя:</strong> ${botItem.name}</div>
+        <div><strong>Редкость:</strong> ${rarityNames[botItem.rarity] || botItem.rarity}</div>
+        <div><strong>Теги:</strong> ${botItem.tags.join(" ")}</div>
+        <p style="margin: 10px 0;">${botItem.desc}</p>
+        <a href="${botItem.url}" target="_blank" rel="noopener noreferrer">Открыть бота</a>
+      `;
+    });
+  </script>
+</body>
+</html>
