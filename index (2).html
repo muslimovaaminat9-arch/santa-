@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Новогодняя рулетка — @janitorAiCF</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-deep: #0b0e18;
+      --bg-warm: #1d131c;
+      --card: rgba(25, 21, 36, 0.88);
+      --card-inner: rgba(40, 32, 52, 0.9);
+      --text: #fff7ed;
+      --muted: #d1c1dc;
+      --gold: #ffd479;
+      --rose: #ff7597;
+      --mint: #7ef9c6;
+      --lilac: #d69eff;
+      --border: rgba(255, 224, 178, 0.18);
+      --common: #8ed8ff;
+      --rare: #7ef9c6;
+      --epic: #d69eff;
+      --legendary: #ffd479;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 16% 12%, rgba(255, 198, 112, 0.24), transparent 44%),
+        radial-gradient(circle at 84% 18%, rgba(255, 117, 151, 0.2), transparent 46%),
+        radial-gradient(circle at 50% 88%, rgba(255, 145, 77, 0.18), transparent 52%),
+        linear-gradient(170deg, var(--bg-warm) 0%, var(--bg-deep) 74%);
+      padding: 20px 14px 48px;
+      overflow-x: hidden;
+    }
+
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 24%, rgba(255, 232, 179, 0.8), transparent),
+        radial-gradient(2px 2px at 28% 72%, rgba(255, 175, 196, 0.7), transparent),
+        radial-gradient(2.5px 2.5px at 66% 18%, rgba(255, 232, 179, 0.85), transparent),
+        radial-gradient(2px 2px at 84% 64%, rgba(166, 247, 214, 0.65), transparent),
+        radial-gradient(1.8px 1.8px at 46% 42%, rgba(255, 255, 255, 0.6), transparent);
+      animation: twinkle 4.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.55; transform: translateY(0px); }
+      100% { opacity: 1; transform: translateY(-6px); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .pusheen-charm {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(38, 29, 49, 0.85);
+      border: 1px solid rgba(255, 212, 121, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px 6px 8px;
+      margin-bottom: 12px;
+      box-shadow:
+        0 0 18px rgba(255, 212, 121, 0.22),
+        0 0 32px rgba(255, 117, 151, 0.14);
+      animation: floaty 3.6s ease-in-out infinite;
+    }
+
+    .pusheen-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 35% 30%, #ffe6a8, #ff8da8 75%);
+      box-shadow: 0 0 14px rgba(255, 212, 121, 0.5);
+      font-size: 22px;
+    }
+
+    .pusheen-caption {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+
+    @keyframes floaty {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-5px) rotate(1deg); }
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 25px;
+      letter-spacing: 0.2px;
+      text-shadow: 0 0 18px rgba(255, 212, 121, 0.25);
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .admin-bar {
+      display: none;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .admin-bar.visible {
+      display: flex;
+    }
+
+    .glow-pill {
+      background: rgba(39, 31, 53, 0.92);
+      color: var(--text);
+      border: 1px solid rgba(255, 212, 121, 0.4);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow:
+        0 0 14px rgba(255, 212, 121, 0.2),
+        inset 0 0 10px rgba(255, 255, 255, 0.05);
+      transition: transform 0.18s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .glow-pill:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 212, 121, 0.85);
+      box-shadow:
+        0 0 20px rgba(255, 212, 121, 0.42),
+        0 0 30px rgba(255, 117, 151, 0.22);
+    }
+
+    .roulette-box {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px 16px 22px;
+      text-align: center;
+      box-shadow:
+        0 18px 42px rgba(0, 0, 0, 0.45),
+        0 0 30px rgba(255, 174, 102, 0.1);
+    }
+
+    .slot-stage {
+      min-height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-inner);
+      border: 1px dashed rgba(255, 212, 121, 0.32);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .gift-box-cta {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .gift-icon-big {
+      font-size: 40px;
+      filter: drop-shadow(0 0 16px rgba(255, 212, 121, 0.6));
+    }
+
+    .spin-btn {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(135deg, #ff6b8b 0%, #ff9b54 55%, #ffd479 100%);
+      color: #1c1118;
+      border: none;
+      border-radius: 16px;
+      padding: 15px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow:
+        0 0 22px rgba(255, 155, 84, 0.52),
+        0 0 42px rgba(255, 107, 139, 0.32);
+      transition: transform 0.16s ease, box-shadow 0.22s ease, filter 0.2s ease;
+    }
+
+    .spin-btn:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.01);
+      filter: brightness(1.06);
+      box-shadow:
+        0 0 28px rgba(255, 212, 121, 0.72),
+        0 0 48px rgba(255, 107, 139, 0.45);
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    .spin-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .bot-card {
+      width: 100%;
+      text-align: left;
+      background: rgba(24, 19, 34, 0.94);
+      border: 1px solid rgba(255, 212, 121, 0.25);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 0 24px rgba(255, 212, 121, 0.14);
+    }
+
+    .bot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .bot-name {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .rarity-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .r-common { color: var(--common); border: 1px solid rgba(142, 216, 255, 0.45); box-shadow: 0 0 10px rgba(142, 216, 255, 0.22); }
+    .r-rare { color: var(--rare); border: 1px solid rgba(126, 249, 198, 0.45); box-shadow: 0 0 10px rgba(126, 249, 198, 0.22); }
+    .r-epic { color: var(--epic); border: 1px solid rgba(214, 158, 255, 0.45); box-shadow: 0 0 12px rgba(214, 158, 255, 0.26); }
+    .r-legendary { color: var(--legendary); border: 1px solid rgba(255, 212, 121, 0.65); box-shadow: 0 0 15px rgba(255, 212, 121, 0.36); }
+
+    .bot-desc {
+      margin: 0 0 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #f4e8ff;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tag {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .open-bot-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, rgba(255, 212, 121, 0.22), rgba(255, 117, 151, 0.24));
+      color: var(--gold);
+      border: 1px solid rgba(255, 212, 121, 0.5);
+      border-radius: 12px;
+      padding: 9px 15px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      box-shadow: 0 0 16px rgba(255, 212, 121, 0.24);
+      transition: box-shadow 0.2s ease, transform 0.16s ease;
+    }
+
+    .open-bot-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 22px rgba(255, 212, 121, 0.42);
+    }
+
+    .admin-panel {
+      display: none;
+      margin-top: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 16px;
+    }
+
+    .admin-panel.visible {
+      display: block;
+    }
+
+    .admin-panel h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+
+    .editor-form {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .editor-form input,
+    .editor-form select,
+    .editor-form textarea {
+      width: 100%;
+      background: var(--card-inner);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    .editor-form textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .save-btn {
+      background: linear-gradient(135deg, #60a5fa, #a78bfa);
+      color: #11131f;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 18px rgba(167, 139, 250, 0.34);
+    }
+
+    .chest-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chest-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .del-btn {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.4);
+      border-radius: 10px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    [hidden] { display: none !important; }
+
+    .result-tools, .action-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .result-tools { justify-content: center; }
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .action-grid .glow-pill { min-height: 42px; padding-inline: 8px; }
+    #nominationForm { margin-top: 14px; }
+
+    .app-section {
+      margin-top: 14px;
+      padding: 14px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+    }
+
+    .app-section h2, .app-section summary {
+      margin: 0;
+      color: var(--gold);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .app-section summary { cursor: pointer; }
+    .app-section h3 { margin: 14px 0 5px; font-size: 14px; }
+    .app-section ul { list-style: none; padding: 0; margin: 0; }
+
+    .collection-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .collection-row a { color: var(--text); overflow-wrap: anywhere; }
+    .collection-row small, .section-note { color: var(--muted); font-size: 13px; }
+    .collection-row small { display: block; margin-top: 3px; }
+    .section-note { margin: 10px 0 0; }
+    #spinStatus:empty, #commandResult:empty { display: none; }
+    #commandResult { white-space: pre-line; overflow-wrap: anywhere; }
+    .glow-pill[aria-pressed="true"] { color: var(--gold); border-color: var(--gold); }
+    .glow-pill:disabled { opacity: 0.6; cursor: wait; }
+    .reveal { animation: reveal 340ms ease-out; }
+    @keyframes reveal {
+      from { opacity: 0.5; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkles"></div>
+  <div class="container">
+    <div class="header">
+      <div class="pusheen-charm">
+        <span class="pusheen-avatar">🐱</span>
+        <span class="pusheen-caption">Пушень с тёплым какао у камина</span>
+      </div>
+      <h1>🕯️ Новогодний камин и рулетка</h1>
+      <p>Тёплые огни, подарочек под ёлкой и случайный бот из @janitorAiCF</p>
+      <div class="admin-bar" id="adminBar">
+        <button class="glow-pill" id="toggleChestBtn" type="button">🧰 Сундучок ботов (админ)</button>
+        <button class="glow-pill" id="resetLocalBtn" type="button">↺ Сбросить локальные правки</button>
+      </div>
+    </div>
+
+    <div class="roulette-box">
+      <div class="slot-stage" id="slotStage">
+        <div class="gift-box-cta">
+          <span class="gift-icon-big">🎁</span>
+          <span>Нажми на кнопку ниже, чтобы открыть подарочек и вытянуть бота</span>
+        </div>
+      </div>
+      <button class="spin-btn" id="spinBtn" type="button">✨ Открыть подарок / Крутить</button>
+      <div class="result-tools">
+        <button class="glow-pill" id="favoriteResult" type="button" aria-pressed="false" hidden>☆ В избранное</button>
+        <button class="glow-pill" id="shareResult" type="button" hidden>💬 Отправить в чат</button>
+      </div>
+      <p class="section-note" id="spinStatus" role="status"></p>
+    </div>
+
+    <details class="app-section" id="collection">
+      <summary>🎄 Моя коллекция <span id="collectionCount"></span></summary>
+      <div id="collectionList"></div>
+    </details>
+
+    <section class="app-section" id="commands" aria-labelledby="commandsTitle" hidden>
+      <h2 id="commandsTitle">Разделы события</h2>
+      <div class="action-grid" id="commandButtons">
+        <button class="glow-pill" data-action="santa" type="button">🎅 Тайный Санта</button>
+        <button class="glow-pill" data-action="requests" type="button">💌 Запрос → Бот</button>
+        <button class="glow-pill" data-action="exchange" type="button">🎁 Обмен ботами</button>
+        <button class="glow-pill" data-action="nominate" type="button">✨ В рулетку</button>
+      </div>
+      <p class="section-note" id="commandHint"></p>
+      <p id="commandResult" role="status"></p>
+    </section>
+
+    <details class="app-section" id="nomination" hidden>
+      <summary>➕ Предложить бота в рулетку</summary>
+      <form class="editor-form" id="nominationForm">
+        <label for="nominationName">Имя персонажа</label>
+        <input id="nominationName" name="name" type="text" maxlength="80" required />
+        <label for="nominationLink">Ссылка на бота</label>
+        <input id="nominationLink" name="link" type="url" maxlength="260" placeholder="https://janitorai.com/…" required />
+        <label for="nominationTags">Теги и POV</label>
+        <input id="nominationTags" name="tags" type="text" maxlength="100" placeholder="#AnyPOV #Зима" required />
+        <label for="nominationDesc">Описание</label>
+        <textarea id="nominationDesc" name="desc" maxlength="440" required></textarea>
+        <button class="save-btn" id="nominationSubmit" type="submit">Отправить на модерацию</button>
+      </form>
+      <p class="section-note" id="nominationStatus" role="status"></p>
+    </details>
+
+    <div class="admin-panel" id="adminPanel">
+      <h2>✏️ Редактор и сундучок всех ботов (только админ)</h2>
+      <form class="editor-form" id="addBotForm">
+        <input type="text" id="botNameInput" placeholder="Имя персонажа / название бота" required />
+        <select id="botRarityInput">
+          <option value="common">Уютный (common)</option>
+          <option value="rare">Праздничный (rare)</option>
+          <option value="epic">Волшебный (epic)</option>
+          <option value="legendary">Чудо (legendary)</option>
+        </select>
+        <input type="text" id="botTagsInput" placeholder="Теги через пробел (например: #AnyPOV #Уют)" />
+        <input type="url" id="botUrlInput" placeholder="https://janitorai.com/..." required />
+        <textarea id="botDescInput" placeholder="Короткое описание бота"></textarea>
+        <button class="save-btn" type="submit">Добавить в локальный пул</button>
+      </form>
+      <div class="chest-list" id="chestList"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_TG_ID = 7276591837;
+    const STORAGE_KEY = "janitor_roulette_admin_pool_v1";
+
+    const DEFAULT_BOTS = [
+      {
+        id: 1,
+        source: "demo",
+        name: "Хранитель камина",
+        rarity: "common",
+        desc: "Тёплый вечер у огня с какао, гирляндами и уютным разговором под тихий треск поленьев.",
+        tags: ["#AnyPOV", "#Уют", "#Флафф"],
+        url: "https://janitorai.com"
+      },
+      {
+        id: 2,
+        source: "demo",
+        name: "Зимний фонарик",
+        rarity: "rare",
+        desc: "Маленькая лесная компания у костра среди снежных сугробов и праздничных огоньков.",
+        tags: ["#AnyPOV", "#Зима", "#Тепло"],
+        url: "https://janitorai.com"
+      }
+    ];
+
+    const RARITY_NAMES = {
+      common: "Уютный",
+      rare: "Праздничный",
+      epic: "Волшебный",
+      legendary: "Чудо"
+    };
+
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const currentTgUserId = Number(tg?.initDataUnsafe?.user?.id || 0);
+    const isAdmin = currentTgUserId === ADMIN_TG_ID;
+    const mode = new URLSearchParams(window.location.search).get("mode");
+    const isServerMode = mode === "server";
+    const canSendToChat = !isServerMode && typeof tg?.sendData === "function" &&
+      tg.platform !== "unknown" && (mode === "chat" || !tg.initData);
+    const collectionKey = `janitor_collection_v1_${currentTgUserId || "device"}`;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const adminBar = document.getElementById("adminBar");
+    const adminPanel = document.getElementById("adminPanel");
+    const toggleChestBtn = document.getElementById("toggleChestBtn");
+    const resetLocalBtn = document.getElementById("resetLocalBtn");
+    const spinBtn = document.getElementById("spinBtn");
+    const slotStage = document.getElementById("slotStage");
+    const addBotForm = document.getElementById("addBotForm");
+    const chestList = document.getElementById("chestList");
+    const spinStatus = document.getElementById("spinStatus");
+    const favoriteResult = document.getElementById("favoriteResult");
+    const shareResult = document.getElementById("shareResult");
+    const collectionCount = document.getElementById("collectionCount");
+    const collectionList = document.getElementById("collectionList");
+    const commands = document.getElementById("commands");
+    const commandHint = document.getElementById("commandHint");
+    const commandResult = document.getElementById("commandResult");
+    const commandButtons = [...document.getElementById("commandButtons").querySelectorAll("button")];
+    const nomination = document.getElementById("nomination");
+    const nominationForm = document.getElementById("nominationForm");
+    const nominationSubmit = document.getElementById("nominationSubmit");
+    const nominationStatus = document.getElementById("nominationStatus");
+
+    if (isAdmin) {
+      adminBar.classList.add("visible");
+    }
+
+    let botsPool = [...DEFAULT_BOTS];
+    let isSpinning = false;
+    let previewActive = false;
+    let lastResult = null;
+    const savedCollection = readStorage(collectionKey);
+    const collection = {
+      history: Array.isArray(savedCollection?.history) ? savedCollection.history.filter(isBot) : [],
+      favorites: Array.isArray(savedCollection?.favorites) ? savedCollection.favorites.filter(isBot) : []
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function readStorage(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function saveStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function isBot(item) {
+      return item && Number.isSafeInteger(item.id) && typeof item.name === "string";
+    }
+
+    async function loadBots() {
+      const override = readStorage(STORAGE_KEY);
+      previewActive = isAdmin && Array.isArray(override) && override.some(isBot);
+      if (previewActive) {
+        botsPool = override.filter(isBot);
+        renderAdminChest();
+        return;
+      }
+
+      try {
+        const url = isServerMode ? "./api/pool" : "./bots.json";
+        const res = await fetch(url, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          const usable = Array.isArray(data) ? data.filter(isBot) : [];
+          if (usable.length > 0) {
+            botsPool = usable.map((item) => ({ ...item, source: item.source === "demo" ? "demo" : "catalog" }));
+            if (isAdmin) renderAdminChest();
+            return;
+          }
+        }
+      } catch {
+        // Если bots.json ещё не создан, используем DEFAULT_BOTS
+      }
+
+      botsPool = [...DEFAULT_BOTS];
+      if (isAdmin) renderAdminChest();
+    }
+
+    function botUrl(url) {
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") return parsed.href;
+      } catch {}
+      return "https://janitorai.com";
+    }
+
+    function renderBotCard(bot, revealed = false) {
+      const rarity = Object.hasOwn(RARITY_NAMES, bot.rarity) ? bot.rarity : "common";
+      const rarityLabel = RARITY_NAMES[rarity];
+      const tagsHtml = (Array.isArray(bot.tags) ? bot.tags : [])
+        .filter((tag) => typeof tag === "string")
+        .map((t) => `<span class="tag">${escapeHtml(t.startsWith("#") ? t : "#" + t)}</span>`)
+        .join("");
+
+      return `
+        <div class="bot-card${revealed ? " reveal" : ""}">
+          <div class="bot-top">
+            <span class="bot-name">${escapeHtml(bot.name || "Без названия")}</span>
+            <span class="rarity-badge r-${escapeHtml(rarity)}">${escapeHtml(rarityLabel)}</span>
+          </div>
+          <p class="bot-desc">${escapeHtml(bot.desc || "")}</p>
+          <div class="tags">${tagsHtml}</div>
+          ${revealed ? `<a class="open-bot-btn" href="${escapeHtml(botUrl(bot.url))}" target="_blank" rel="noopener noreferrer">🎁 Открыть бота →</a>` : ""}
+        </div>
+      `;
+    }
+
+    function renderAdminChest() {
+      if (!isAdmin) {
+        chestList.innerHTML = "";
+        return;
+      }
+
+      if (!botsPool.length) {
+        chestList.innerHTML = '<div class="gift-box-cta"><span>Пул пока пуст</span></div>';
+        return;
+      }
+
+      chestList.innerHTML = botsPool
+        .map(
+          (bot, idx) => `
+            <div class="chest-item">
+              <div>
+                <div><strong>${escapeHtml(bot.name || "Без названия")}</strong> · <code>${escapeHtml(bot.rarity || "common")}</code></div>
+                <div style="color: var(--muted); font-size: 13px; margin-top: 4px;">${escapeHtml(bot.desc || "")}</div>
+              </div>
+              <button class="del-btn" type="button" data-index="${idx}">Удалить</button>
+            </div>
+          `
+        )
+        .join("");
+
+      chestList.querySelectorAll(".del-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-index"));
+          botsPool.splice(idx, 1);
+          saveStorage(STORAGE_KEY, botsPool);
+          previewActive = true;
+          renderAdminChest();
+        });
+      });
+    }
+
+    function entryKey(item) {
+      return `${item.source || "catalog"}:${item.id}`;
+    }
+
+    function refreshFavoriteButton() {
+      const saved = lastResult && collection.favorites.some((item) => entryKey(item) === entryKey(lastResult));
+      favoriteResult.textContent = saved ? "★ В избранном" : "☆ В избранное";
+      favoriteResult.setAttribute("aria-pressed", String(Boolean(saved)));
+    }
+
+    function saveCollection() {
+      if (!saveStorage(collectionKey, collection)) {
+        spinStatus.textContent = "Память приложения недоступна. Коллекция сохранится до закрытия страницы.";
+      }
+      renderCollection();
+      refreshFavoriteButton();
+    }
+
+    function renderCollection() {
+      collectionCount.textContent = `· ${collection.favorites.length} ★`;
+      if (!collection.history.length && !collection.favorites.length) {
+        collectionList.innerHTML = '<p class="section-note">Открой подарок, чтобы начать коллекцию.</p>';
+        return;
+      }
+      const itemRow = (item, button = "") => `
+        <li class="collection-row">
+          <div>
+            <a href="${escapeHtml(botUrl(item.url))}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>
+            <small>${escapeHtml(RARITY_NAMES[item.rarity] || RARITY_NAMES.common)}</small>
+          </div>${button}
+        </li>`;
+      const favorites = collection.favorites.map((item, index) =>
+        itemRow(item, `<button class="glow-pill" data-remove="${index}" type="button" aria-label="Убрать из избранного: ${escapeHtml(item.name)}">★</button>`)
+      ).join("");
+      const history = collection.history.map((item) => itemRow(item)).join("");
+      collectionList.innerHTML = `
+        <h3>Избранное</h3>${favorites ? `<ul>${favorites}</ul>` : '<p class="section-note">Отметь понравившегося бота звёздочкой после выпадения.</p>'}
+        <h3>Недавние выпадения</h3><ul>${history}</ul>`;
+      collectionList.querySelectorAll("[data-remove]").forEach((button) => {
+        button.addEventListener("click", () => {
+          collection.favorites.splice(Number(button.dataset.remove), 1);
+          saveCollection();
+        });
+      });
+    }
+
+    async function serverAction(action, form) {
+      try {
+        const response = await fetch("./api/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: globalThis.AbortSignal?.timeout?.(15000),
+          body: JSON.stringify({ action, initData: tg?.initData || "", form })
+        });
+        const body = await response.json();
+        return response.ok ? body : { error: body.error || "Команда пока недоступна." };
+      } catch {
+        return { error: "Нет связи с ботом. Попробуй ещё раз." };
+      }
+    }
+
+    let returningToChat = false;
+    function sendToChat(payload) {
+      if (returningToChat) return true;
+      try {
+        tg.sendData(JSON.stringify(payload));
+        returningToChat = true;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function animateSpin(pool) {
+      if (reduceMotion) return Promise.resolve();
+      return new Promise((resolve) => {
+        let tick = 0;
+        const interval = setInterval(() => {
+          slotStage.innerHTML = renderBotCard(pool[Math.floor(Math.random() * pool.length)]);
+          tick += 1;
+          if (tick >= 12) {
+            clearInterval(interval);
+            resolve();
+          }
+        }, 85);
+      });
+    }
+
+    spinBtn.addEventListener("click", async () => {
+      if (isSpinning || !botsPool.length) return;
+      isSpinning = true;
+      spinBtn.disabled = true;
+      shareResult.hidden = true;
+      shareResult.disabled = false;
+      favoriteResult.hidden = true;
+      spinStatus.textContent = "Открываем подарок…";
+      const preview = previewActive;
+      const pool = [...botsPool];
+      const previousStage = slotStage.innerHTML;
+      const draw = isServerMode && !preview
+        ? serverAction("spin")
+        : Promise.resolve({ result: pool[Math.floor(Math.random() * pool.length)] });
+      try {
+        const [response] = await Promise.all([draw, animateSpin(pool)]);
+        if (!isBot(response.result)) {
+          spinStatus.textContent = response.error || "Результат недоступен. Попробуй ещё раз.";
+          slotStage.innerHTML = previousStage;
+          favoriteResult.hidden = !lastResult;
+          return;
+        }
+        lastResult = preview ? { ...response.result, source: "local" } : response.result;
+        slotStage.innerHTML = renderBotCard(lastResult, true);
+        favoriteResult.hidden = false;
+        shareResult.hidden = !canSendToChat || preview;
+        const notes = [];
+        if (preview) notes.push("Локальный просмотр админа.");
+        if (lastResult.source === "demo") notes.push("Пробное выпадение.");
+        if (response.sent === true) notes.push("Результат уже в чате.");
+        if (response.sent === false) notes.push("Бот не смог отправить результат в чат.");
+        if (!shareResult.hidden) notes.push("Отправка результата вернёт тебя в чат.");
+        spinStatus.textContent = notes.join(" ");
+        collection.history = [lastResult, ...collection.history.filter((item) => entryKey(item) !== entryKey(lastResult))].slice(0, 12);
+        saveCollection();
+      } finally {
+        isSpinning = false;
+        spinBtn.disabled = !botsPool.length;
+      }
+    });
+
+    favoriteResult.addEventListener("click", () => {
+      if (!lastResult) return;
+      const index = collection.favorites.findIndex((item) => entryKey(item) === entryKey(lastResult));
+      if (index >= 0) collection.favorites.splice(index, 1);
+      else collection.favorites.unshift(lastResult);
+      saveCollection();
+    });
+
+    shareResult.addEventListener("click", () => {
+      if (!lastResult || shareResult.hidden) return;
+      shareResult.disabled = sendToChat({ action: "share", id: lastResult.id, source: lastResult.source });
+      if (!shareResult.disabled) spinStatus.textContent = "Открой приложение кнопкой с клавиатуры бота и попробуй снова.";
+    });
+
+    if (canSendToChat || isServerMode) {
+      commands.hidden = false;
+      nomination.hidden = false;
+      commandHint.textContent = isServerMode
+        ? "Ответ появится здесь и в личном чате. Кнопки для продолжения будут в сообщении бота."
+        : "Выбери раздел, чтобы открыть его в личном чате с ботом.";
+      commandButtons.forEach((button) => {
+        button.addEventListener("click", async () => {
+          const action = button.dataset.action;
+          if (!isServerMode) {
+            if (!sendToChat({ action })) commandResult.textContent = "Открой приложение с клавиатуры бота.";
+            return;
+          }
+          commandButtons.forEach((item) => { item.disabled = true; });
+          commandResult.textContent = "Загружаем раздел…";
+          try {
+            const response = await serverAction(action);
+            const suffix = response.sent === false ? "\n\nБот не смог отправить ответ в чат." : "";
+            commandResult.textContent = (response.text || response.error || "Раздел недоступен.") + suffix;
+          } finally {
+            commandButtons.forEach((item) => { item.disabled = false; });
+          }
+        });
+      });
+      nominationForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (nominationSubmit.disabled) return;
+        const form = Object.fromEntries([...new FormData(nominationForm)].map(([key, value]) => [key, value.trim()]));
+        if (Object.values(form).some((value) => !value)) {
+          nominationStatus.textContent = "Заполни все поля заявки.";
+          return;
+        }
+        if (!isServerMode) {
+          nominationSubmit.disabled = sendToChat({ action: "submit_nomination", form });
+          if (!nominationSubmit.disabled) nominationStatus.textContent = "Открой приложение с клавиатуры бота.";
+          return;
+        }
+        nominationSubmit.disabled = true;
+        nominationStatus.textContent = "Отправляем заявку…";
+        try {
+          const response = await serverAction("submit_nomination", form);
+          nominationStatus.textContent = response.text || response.error || "Не удалось отправить заявку.";
+          if (response.text) nominationForm.reset();
+        } finally {
+          nominationSubmit.disabled = false;
+        }
+      });
+    }
+
+    if (isAdmin) {
+      toggleChestBtn.addEventListener("click", () => {
+        adminPanel.classList.toggle("visible");
+        renderAdminChest();
+      });
+
+      resetLocalBtn.addEventListener("click", async () => {
+        localStorage.removeItem(STORAGE_KEY);
+        await loadBots();
+        spinBtn.disabled = !botsPool.length;
+      });
+
+      addBotForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("botNameInput").value.trim();
+        const rarity = document.getElementById("botRarityInput").value;
+        const tagsRaw = document.getElementById("botTagsInput").value.trim();
+        const url = document.getElementById("botUrlInput").value.trim();
+        const desc = document.getElementById("botDescInput").value.trim();
+
+        const tags = tagsRaw
+          ? tagsRaw.split(/\s+/).map((t) => (t.startsWith("#") ? t : "#" + t))
+          : ["#Зима", "#Уют"];
+
+        botsPool.unshift({
+          id: Date.now(),
+          source: "local",
+          name,
+          rarity,
+          desc,
+          tags,
+          url
+        });
+
+        previewActive = true;
+        saveStorage(STORAGE_KEY, botsPool);
+        spinBtn.disabled = isSpinning;
+        addBotForm.reset();
+        renderAdminChest();
+      });
+    }
+
+    renderCollection();
+    spinBtn.disabled = true;
+    loadBots().finally(() => { spinBtn.disabled = !botsPool.length; });
+  </script>
+</body>
+</html>
