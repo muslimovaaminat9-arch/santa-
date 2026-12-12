@@ -1,5 +1,17 @@
 [
   {
+    "id": 4,
+    "name": "ONE PIECE RPG 👑",
+    "rarity": "rare",
+    "desc": "Великолепное рпг по вселенной Ванпис,окунись в вселенную с любимыми героями",
+    "tags": [
+      "#AnyPOV",
+      "#Fantasy",
+      "#RPG"
+    ],
+    "url": "https://janitorai.com/ru/characters/c983fca2-90b2-410c-9bef-ff3a6e0ab2ad_character-full-one-piece-rpg"
+  },
+  {
     "id": 3,
     "name": "мразь тупая",
     "rarity": "epic",
